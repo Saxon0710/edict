@@ -35,3 +35,4 @@ edict/frontend/node_modules/
 # Backups
 *.bak*
 data
+.idea/
