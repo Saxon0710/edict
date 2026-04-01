@@ -162,17 +162,23 @@ class OrchestratorWorker:
             agent = ORG_AGENT_MAP.get(org, agent)
 
         if agent:
+            dispatch_payload = {
+                "task_id": task_id,
+                "agent": agent,
+                "state": new_state_str,
+                "message": f"任务已流转到 {new_state_str}",
+            }
+            # 传递 story_code，让沙箱内 agent 知道自己的用户故事编号
+            story_code = payload.get("story_code")
+            if story_code:
+                dispatch_payload["story_code"] = story_code
+
             await self.bus.publish(
                 topic=TOPIC_TASK_DISPATCH,
                 trace_id=trace_id,
                 event_type="task.dispatch.request",
                 producer="orchestrator",
-                payload={
-                    "task_id": task_id,
-                    "agent": agent,
-                    "state": new_state_str,
-                    "message": f"任务已流转到 {new_state_str}",
-                },
+                payload=dispatch_payload,
             )
 
     async def _on_task_completed(self, payload: dict, trace_id: str):

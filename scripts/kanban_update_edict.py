@@ -12,6 +12,8 @@
   python3 kanban_update.py done JJC-20260223-012 "/path/to/output" "任务完成摘要"
   python3 kanban_update.py todo JJC-20260223-012 1 "实现API接口" in-progress
   python3 kanban_update.py progress JJC-20260223-012 "正在分析需求" "1.调研✅|2.文档🔄|3.原型"
+  python3 kanban_update.py skills                    # 查询当前 agent 的已学习技能
+  python3 kanban_update.py skills bingbu             # 查询指定 agent 的技能
 """
 
 import json
@@ -149,6 +151,22 @@ def _api_put(path: str, data: dict) -> dict | None:
             data=body,
             method='PUT',
             headers={'Content-Type': 'application/json', 'Accept': 'application/json'},
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            return json.loads(resp.read())
+    except Exception as e:
+        log.warning(f'API 调用失败 ({path}): {e}')
+        return None
+
+
+def _api_get(path: str) -> dict | None:
+    """向 Edict API 发送 GET 请求。"""
+    try:
+        import urllib.request
+        req = urllib.request.Request(
+            f"{EDICT_API_URL}{path}",
+            method='GET',
+            headers={'Accept': 'application/json'},
         )
         with urllib.request.urlopen(req, timeout=10) as resp:
             return json.loads(resp.read())
@@ -335,6 +353,54 @@ def cmd_progress(task_id, now_text, todos_pipe='', tokens=0, cost=0.0, elapsed=0
         legacy.cmd_progress(task_id, now_text, todos_pipe, tokens, cost, elapsed)
 
 
+def cmd_skills(agent_id=None):
+    """查询当前 agent 的已学习技能（本能/经验）。
+
+    通过 EDICT_API_URL 调用 Edict REST API 获取适用于当前 agent 的
+    active 本能列表。沙箱内 agent 在任务开始时调用此命令了解自己已
+    掌握的经验。
+
+    用法:
+      python3 kanban_update.py skills           # 自动推断 agent_id
+      python3 kanban_update.py skills bingbu     # 指定 agent
+    """
+    if agent_id is None:
+        agent_id = _infer_agent_id()
+
+    # 1. 优先读取本地挂载的技能文件（沙箱 bind mount 或本地 workspace）
+    for candidate in [
+        pathlib.Path(f"/app/.openclaw/workspace-{agent_id}/skills/instinct/SKILLS.md"),
+        pathlib.Path.home() / f".openclaw/workspace-{agent_id}/skills/instinct/SKILLS.md",
+    ]:
+        if candidate.exists():
+            try:
+                content = candidate.read_text(encoding='utf-8')
+                if content.strip():
+                    print(f'[技能] {agent_id} 已学习技能（本地文件）：', flush=True)
+                    print(content, flush=True)
+                    return
+            except Exception as e:
+                log.warning(f'读取本地技能文件失败: {e}')
+
+    # 2. Fallback: API 查询
+    if _check_api():
+        result = _api_get(f'/api/instincts/context/{agent_id}')
+        if result is not None:
+            context = result.get('context', '')
+            count = result.get('instinct_count', 0)
+            if context:
+                print(f'[技能] {agent_id} 已掌握 {count} 条经验：', flush=True)
+                print(context, flush=True)
+            else:
+                print(f'[技能] {agent_id} 暂无已验证经验', flush=True)
+            log.info(f'{agent_id} 查询到 {count} 条技能')
+            return
+
+    # API 不可用
+    print(f'[技能] API 不可用，{agent_id} 无法查询技能', flush=True)
+    log.warning(f'技能查询失败：API 不可用')
+
+
 def cmd_todo(task_id, todo_id, title, status='not-started', detail=''):
     if status not in ('not-started', 'in-progress', 'completed'):
         status = 'not-started'
@@ -358,7 +424,7 @@ def cmd_todo(task_id, todo_id, title, status='not-started', detail=''):
 # ── CLI 分发 ──
 
 _CMD_MIN_ARGS = {
-    'create': 6, 'state': 3, 'flow': 5, 'done': 2, 'block': 3, 'todo': 4, 'progress': 3,
+    'create': 6, 'state': 3, 'flow': 5, 'done': 2, 'block': 3, 'todo': 4, 'progress': 3, 'skills': 1,
 }
 
 if __name__ == '__main__':
@@ -420,6 +486,8 @@ if __name__ == '__main__':
             cost=kw.get('cost', 0.0),
             elapsed=kw.get('elapsed', 0),
         )
+    elif cmd == 'skills':
+        cmd_skills(args[1] if len(args) > 1 else None)
     else:
         print(__doc__)
         sys.exit(1)

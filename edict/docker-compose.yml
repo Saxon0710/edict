@@ -89,6 +89,10 @@ services:
       DATABASE_URL: postgresql+asyncpg://edict:edict_dev_2024@postgres:5432/edict
       REDIS_URL: redis://redis:6379/0
       OPENCLAW_PROJECT_DIR: /app
+      SANDBOX_ENABLED: "${SANDBOX_ENABLED:-false}"
+      SANDBOX_API_URL: "${SANDBOX_API_URL:-http://opensandbox:8080}"
+      SANDBOX_API_KEY: "${SANDBOX_API_KEY:-}"
+      SANDBOX_API_URL_FROM_CONTAINER: "http://backend:8000"
     depends_on:
       postgres:
         condition: service_healthy
@@ -99,6 +103,26 @@ services:
       - ../scripts:/app/scripts
       - ../data:/app/data
     command: python -m app.workers.dispatch_worker
+    restart: unless-stopped
+
+  # ── OpenSandbox 服务（可选，通过 --profile sandbox 启用）──
+
+  opensandbox:
+    image: opensandbox/server:latest
+    profiles:
+      - sandbox
+    ports:
+      - "8080:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - sandbox_data:/root/.sandbox
+    environment:
+      OPEN_SANDBOX_API_KEY: ${OPEN_SANDBOX_API_KEY:-dev-key}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     restart: unless-stopped
 
   # ── 前端 ──
@@ -119,3 +143,4 @@ services:
 volumes:
   pg_data:
   redis_data:
+  sandbox_data:

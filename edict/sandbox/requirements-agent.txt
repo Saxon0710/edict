@@ -1,0 +1,2 @@
+# Agent Sandbox 最小 Python 依赖
+requests>=2.28.0
