@@ -103,59 +103,63 @@ cp edict/.env.example edict/.env
 # ── 必改 ──
 POSTGRES_PASSWORD=<strong-password>       # 数据库密码
 SECRET_KEY=<random-64char-string>         # JWT/签名密钥
-
-# ── 按需修改 ──
 DEBUG=false                               # 生产环境关闭
-OPENCLAW_GATEWAY_URL=http://localhost:18789  # OpenClaw 网关地址
-OPENCLAW_BIN=openclaw                     # CLI 路径
 ```
 
 ### 3.3 完整环境变量参考
 
 ```bash
-# ═══ PostgreSQL ═══
+# ═══ PostgreSQL [必选] ═══
 POSTGRES_HOST=postgres          # Docker 内用 service name
 POSTGRES_PORT=5432
 POSTGRES_DB=edict
 POSTGRES_USER=edict
-POSTGRES_PASSWORD=<strong-password>
+POSTGRES_PASSWORD=<strong-password>     # 必改
 
-# ═══ Redis ═══
+# ═══ Redis [必选] ═══
 REDIS_URL=redis://redis:6379/0
 
-# ═══ Backend ═══
+# ═══ Backend [可选] ═══
 BACKEND_HOST=0.0.0.0
-BACKEND_PORT=8000
-SECRET_KEY=<random-64char-string>
-DEBUG=false
+BACKEND_PORT=18000
+SECRET_KEY=<random-64char-string>       # 必改
+DEBUG=false                              # 生产环境必改
 
-# ═══ OpenClaw ═══
+# ═══ OpenClaw [可选] ═══
 OPENCLAW_GATEWAY_URL=http://localhost:18789
 OPENCLAW_BIN=openclaw
 OPENCLAW_PROJECT_DIR=/app
 
-# ═══ 调度参数 ═══
+# ═══ 调度参数 [可选] ═══
 STALL_THRESHOLD_SEC=180         # 任务停滞超时（秒）
 MAX_DISPATCH_RETRY=3            # 最大重试次数
 DISPATCH_TIMEOUT_SEC=300        # 单次 Agent 调用超时（秒）
 HEARTBEAT_INTERVAL_SEC=30       # 心跳间隔（秒）
+SCHEDULER_SCAN_INTERVAL_SECONDS=60  # 调度器扫描间隔（秒）
 
-# ═══ 沙箱模式（可选）═══
+# ═══ 沙箱模式 [可选] 启用后六部 Agent 在隔离容器中执行 ═══
 SANDBOX_ENABLED=false
-SANDBOX_API_URL=http://opensandbox:8080
-SANDBOX_API_KEY=
-SANDBOX_API_URL_FROM_CONTAINER=http://backend:8000
+SANDBOX_API_URL=http://opensandbox:8080             # OpenSandbox 管理服务地址（Docker 内）
+# SANDBOX_API_URL_FROM_CONTAINER=http://host.docker.internal:18000  # 沙箱容器访问 Backend 的地址
 
-# ═══ 持续学习（可选）═══
+# ═══ LLM 配置 [沙箱模式必选] ═══
+# OPENCLAW_LLM_API_KEY=sk-xxx
+# OPENCLAW_LLM_BASE_URL=https://api.openai.com/v1
+# OPENCLAW_LLM_MODEL=gpt-4o
+
+# ═══ OpenSandbox 服务 [沙箱模式可选] ═══
+# OPEN_SANDBOX_API_KEY=dev-key
+
+# ═══ 持续学习 [可选] ═══
 LEARNING_ENABLED=false
 
-# ═══ A2A 协议（可选）═══
+# ═══ A2A 协议 [可选] ═══
 A2A_ENABLED=false
 
-# ═══ Nacos 注册（可选）═══
+# ═══ Nacos 注册 [可选] ═══
 NACOS_ENABLED=false
 
-# ═══ 通知 ═══
+# ═══ 通知 [可选] ═══
 NOTIFICATION_ENABLED=true
 DEFAULT_DISPATCH_CHANNEL=feishu
 ```
