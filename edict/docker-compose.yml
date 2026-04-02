@@ -43,11 +43,11 @@ services:
       context: ..
       dockerfile: edict/Dockerfile
     ports:
-      - "8000:8000"
+      - "18000:18000"
     environment:
       DATABASE_URL: postgresql+asyncpg://edict:edict_dev_2024@postgres:5432/edict
       REDIS_URL: redis://redis:6379/0
-      PORT: 8000
+      PORT: 18000
       DEBUG: "true"
     depends_on:
       postgres:
@@ -60,7 +60,7 @@ services:
     command: >
       sh -c "
         python -m alembic upgrade head &&
-        uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+        uvicorn app.main:app --host 0.0.0.0 --port 18000 --reload
       "
     restart: unless-stopped
 
@@ -92,7 +92,7 @@ services:
       SANDBOX_ENABLED: "${SANDBOX_ENABLED:-false}"
       SANDBOX_API_URL: "${SANDBOX_API_URL:-http://opensandbox:8080}"
       SANDBOX_API_KEY: "${SANDBOX_API_KEY:-}"
-      SANDBOX_API_URL_FROM_CONTAINER: "http://backend:8000"
+      SANDBOX_API_URL_FROM_CONTAINER: "http://backend:18000"
     depends_on:
       postgres:
         condition: service_healthy
@@ -132,10 +132,10 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
     ports:
-      - "3000:3000"
+      - "13000:13000"
     environment:
-      VITE_API_URL: http://localhost:8000
-      VITE_WS_URL: ws://localhost:8000/ws
+      VITE_API_URL: http://localhost:18000
+      VITE_WS_URL: ws://localhost:18000/ws
     depends_on:
       - backend
     restart: unless-stopped

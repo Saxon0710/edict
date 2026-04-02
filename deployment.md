@@ -245,9 +245,52 @@ edict-frontend    Up             0.0.0.0:3000->3000/tcp
 
 ---
 
-## 6. 数据库迁移
+## 6. 数据库初始化与迁移
 
-### 6.1 自动迁移（推荐）
+Edict 使用 **PostgreSQL 16+** 作为主数据库，包含 7 张核心表：
+
+| 表名 | 说明 |
+|------|------|
+| `tasks` | 三省六部任务核心表 |
+| `events` | 事件持久化表（回放/审计） |
+| `thoughts` | Agent 思考流记录 |
+| `todos` | 结构化子任务（支持树状层级） |
+| `task_documents` | 任务文档（PRD/评审/设计） |
+| `user_stories` | 用户故事（PRD 拆分后的可开发单元） |
+| `instincts` | Agent 本能知识库（持续学习） |
+
+### 6.1 方式一：初始化 SQL 脚本（推荐）
+
+项目提供一键初始化脚本 `edict/migration/init.sql`，包含：
+- 自动创建 `edict` 数据库（如不存在）
+- 全部 7 张表的建表语句及索引
+- 所有字段的中文注释（`COMMENT ON`）
+- 枚举/字典值说明
+- Alembic 版本追踪记录
+
+**在已有 PostgreSQL 服务器上执行：**
+
+```bash
+psql -U postgres -f edict/migration/init.sql
+```
+
+> 脚本会自动判断 `edict` 库是否存在，不存在则创建，然后切换到该库建表。支持重复执行（幂等）。
+
+**枚举/字典值速查：**
+
+| 字段 | 可选值 |
+|------|--------|
+| `tasks.state` | Taizi / Zhongshu / Menxia / Assigned / Next / Doing / Review / Done / Blocked / Cancelled / Pending |
+| `tasks.priority` | 低 / 中 / 高 / 紧急 |
+| `todos.status` | not-started / open / in_progress / done / cancelled |
+| `thoughts.type` | reasoning / query / action_intent / summary |
+| `task_documents.doc_type` | prd / review / design |
+| `user_stories.status` | todo / doing / done / cancelled |
+| `user_stories.priority` | low / normal / high / urgent |
+| `instincts.scope` | agent / ministry / global |
+| `instincts.status` | draft / active / evolving / deprecated |
+
+### 6.2 方式二：Alembic 自动迁移（Docker 部署）
 
 Backend 容器启动命令已内置：
 
@@ -257,19 +300,25 @@ sh -c "python -m alembic upgrade head && uvicorn app.main:app ..."
 
 首次启动自动执行所有 migration。
 
-### 6.2 手动迁移
+### 6.3 方式三：Alembic 手动迁移
 
 ```bash
 docker compose exec backend python -m alembic upgrade head
 ```
 
-### 6.3 查看当前版本
+### 6.4 查看当前迁移版本
 
 ```bash
 docker compose exec backend python -m alembic current
 ```
 
-### 6.4 历史数据迁移（旧 JSON → PostgreSQL）
+当前迁移版本链：
+
+```
+001_initial → 002_documents_stories → 003_instincts (latest)
+```
+
+### 6.5 历史数据迁移（旧 JSON → PostgreSQL）
 
 如有旧版 `data/tasks_source.json` 数据：
 

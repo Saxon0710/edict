@@ -21,8 +21,8 @@ class Settings(BaseSettings):
 
     # ── Server ──
     backend_host: str = "0.0.0.0"
-    backend_port: int = 8000
-    port: int = 8000
+    backend_port: int = 18000
+    port: int = 18000
     secret_key: str = "change-me-in-production"
     debug: bool = False
 
@@ -37,8 +37,8 @@ class Settings(BaseSettings):
 
     # ── A2A 协议 ──
     a2a_enabled: bool = False
-    a2a_base_url: str = "http://localhost:8000"
-    a2a_agent_url_template: str = "http://localhost:8000/api/a2a/{agent_id}"
+    a2a_base_url: str = "http://localhost:18000"
+    a2a_agent_url_template: str = "http://localhost:18000/api/a2a/{agent_id}"
     a2a_external_agents: dict[str, str] = {}
 
     # ── Nacos 服务注册 ──
@@ -67,7 +67,7 @@ class Settings(BaseSettings):
     sandbox_default_memory: str = "512Mi"
     sandbox_max_idle_sec: int = 300
     sandbox_cleanup_interval_sec: int = 60
-    sandbox_api_url_from_container: str = "http://host.docker.internal:8000"
+    sandbox_api_url_from_container: str = "http://host.docker.internal:18000"
     sandbox_pool_config: dict[str, dict] = {
         "bingbu": {"min": 1, "max": 3},
         "xingbu": {"min": 1, "max": 2},

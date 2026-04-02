@@ -78,7 +78,7 @@ def _parse_host_port(url: str) -> tuple[str, int]:
     """从 URL 解析 host 和 port。"""
     parsed = urlparse(url)
     host = parsed.hostname or "localhost"
-    port = parsed.port or 8000
+    port = parsed.port or 18000
     return host, port
 
 
@@ -96,7 +96,7 @@ class NacosAgentRegistry:
         self._ai_client: Any = None
         self._local_cards: dict[str, AgentCard] = {}
         self._agent_ip: str = ""
-        self._agent_port: int = 8000
+        self._agent_port: int = 18000
 
     async def initialize(self) -> None:
         """连接 Nacos，注册所有 Agent。"""
