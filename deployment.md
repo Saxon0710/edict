@@ -167,29 +167,37 @@ DEFAULT_DISPATCH_CHANNEL=feishu
 ### 4.1 构建后端 + Worker 镜像
 
 ```bash
+# 在 edict/ 目录下执行（docker-compose.yml 所在目录）
 cd edict
 docker compose build backend
 ```
 
 > Orchestrator、Dispatcher 共用同一镜像，仅 `command` 不同。
+> 构建上下文为项目根目录（`context: ..`），Dockerfile 为 `edict/Dockerfile`。
 
 ### 4.2 构建前端镜像
 
 ```bash
+cd edict
 docker compose build frontend
 ```
+
+> 构建上下文为 `edict/frontend/`，Dockerfile 为 `edict/frontend/Dockerfile`。
 
 ### 4.3 构建沙箱 Agent 镜像（启用沙箱模式时）
 
 ```bash
-docker build -t edict/agent-sandbox:latest -f sandbox/Dockerfile .
+cd edict
+docker compose build sandbox
 ```
 
-> 构建上下文为项目根目录，Dockerfile 位于 `edict/sandbox/Dockerfile`。
+> 构建上下文为项目根目录（`context: ..`），Dockerfile 为 `edict/sandbox/Dockerfile`。
+> 需通过 `--profile sandbox` 启用，标准模式下不需要构建。
 
 ### 4.4 一键构建全部
 
 ```bash
+cd edict
 docker compose build
 ```
 

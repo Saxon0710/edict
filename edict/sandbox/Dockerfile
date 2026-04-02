@@ -21,12 +21,12 @@ ENV PATH="/opt/openclaw/bin:${PATH}" \
     OPENCLAW_STATE_DIR=/app/.openclaw
 
 # Python 最小依赖
-COPY requirements-agent.txt /tmp/requirements.txt
+COPY edict/sandbox/requirements-agent.txt /tmp/requirements.txt
 RUN pip install --no-cache-dir -r /tmp/requirements.txt && rm /tmp/requirements.txt
 
 # Agent 配置 + SOUL.md
-COPY ../docker/demo_data/openclaw.json /app/.openclaw/openclaw.json
-COPY ../agents/ /tmp/agents/
+COPY docker/demo_data/openclaw.json /app/.openclaw/openclaw.json
+COPY agents/ /tmp/agents/
 RUN set -eu; \
     for soul in /tmp/agents/*/SOUL.md; do \
         agent="$(basename "$(dirname "$soul")")"; \
@@ -37,8 +37,8 @@ RUN set -eu; \
     rm -rf /tmp/agents
 
 # 看板脚本
-COPY ../scripts/kanban_update_edict.py /app/scripts/kanban_update.py
-COPY ../scripts/kanban_update.py /app/scripts/kanban_update_legacy.py
+COPY scripts/kanban_update_edict.py /app/scripts/kanban_update.py
+COPY scripts/kanban_update.py /app/scripts/kanban_update_legacy.py
 
 # 非 root 用户
 RUN groupadd -r agent && useradd -r -g agent -d /app agent \

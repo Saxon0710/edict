@@ -11,9 +11,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     xz-utils \
     && rm -rf /var/lib/apt/lists/*
 
-# 安装 OpenClaw CLI（官方 local-prefix 安装方式，避免依赖宿主机 Node）
-RUN curl -fsSL --proto '=https' --tlsv1.2 https://openclaw.ai/install-cli.sh \
-    | bash -s -- --prefix /opt/openclaw
+# 安装 OpenClaw CLI（从本地预下载的包复制，避免构建时网络下载卡住）
+# 预下载方式: curl -fsSL https://openclaw.ai/install-cli.sh | bash -s -- --prefix ./openclaw
+#             然后: tar czf edict/openclaw.tar.gz -C . openclaw
+COPY edict/openclaw.tar.gz /tmp/openclaw.tar.gz
+RUN tar xzf /tmp/openclaw.tar.gz -C /opt/ && rm -f /tmp/openclaw.tar.gz
 
 ENV PATH="/opt/openclaw/bin:${PATH}" \
     HOME=/app \

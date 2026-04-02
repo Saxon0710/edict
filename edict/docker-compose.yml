@@ -105,6 +105,16 @@ services:
     command: python -m app.workers.dispatch_worker
     restart: unless-stopped
 
+  # ── Agent 沙箱镜像（可选，启用沙箱模式时需构建）──
+
+  sandbox:
+    build:
+      context: ..
+      dockerfile: edict/sandbox/Dockerfile
+    image: edict/agent-sandbox:latest
+    profiles:
+      - sandbox
+
   # ── OpenSandbox 服务（可选，通过 --profile sandbox 启用）──
 
   opensandbox:
